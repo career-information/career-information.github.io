@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Information</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f1e3; --paper2:#fbf8ef; --ink:#2b2b26; --muted:#6d675c;
+  --card:#fffdf6; --line:#d8cfb8; --red:#c0392b; --tape1:#f2cf7d;
+  --tape2:#a9d3b8; --tape3:#f0a8a0; --tape4:#a9c6e8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+  line-height:1.7}
+header{max-width:960px;margin:0 auto;padding:28px 16px 8px}
+h1{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:30px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 4px}
+.count{font-size:14px;margin:0}
+.count b{font-size:18px}
+.sticky{display:inline-block;background:#fff8c4;border:1px solid #e8dd9a;
+  font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:14px;
+  padding:6px 12px;margin:10px 0 0;transform:rotate(-1.2deg);
+  box-shadow:2px 3px 0 rgba(0,0,0,.08)}
+main{max-width:960px;margin:0 auto;padding:8px 16px 40px}
+.controls{background:var(--paper2);border:1px solid var(--line);border-radius:10px;
+  padding:14px;margin:16px 0}
+.controls input[type=search]{width:100%;padding:10px 12px;font-size:16px;
+  border:1px solid var(--line);border-radius:8px;background:#fff}
+.row{margin-top:12px}
+.row .lab{font-weight:700;font-size:13px;margin-right:6px}
+.chips{display:inline}
+.chip{display:inline-block;border:1px solid var(--line);background:#fff;
+  border-radius:999px;padding:4px 12px;margin:2px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+select{padding:6px 8px;font-size:14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+hr.dots{border:none;border-top:2px dotted var(--line);margin:20px 0}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){#grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;
+  padding:16px 16px 12px;position:relative;box-shadow:2px 3px 0 rgba(0,0,0,.06)}
+.card::before{content:"";display:block;width:90px;height:22px;margin:-26px auto 10px;
+  background:var(--tape1);opacity:.85;transform:rotate(-2deg)}
+.card:nth-child(4n+2)::before{background:var(--tape2)}
+.card:nth-child(4n+3)::before{background:var(--tape3)}
+.card:nth-child(4n+4)::before{background:var(--tape4)}
+.card h2{font-family:"Zen Maru Gothic",sans-serif;font-size:17px;margin:0 0 8px;line-height:1.5}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;
+  padding:2px 10px;margin:0 0 8px;background:#eee}
+.badge.soon{background:#fde8e8;color:var(--red)}
+.badge.none{background:#eef3f6;color:#4a6a7a}
+.kv{font-size:14px;margin:2px 0}
+.kv b{font-weight:700}
+.kv .k{font-weight:700}
+.summary{font-size:14px;margin:8px 0}
+.links{margin-top:10px}
+.links a{display:inline-block;margin:2px 6px 2px 0;padding:6px 12px;font-size:13px;
+  border:1px solid var(--ink);border-radius:999px;color:var(--ink);
+  text-decoration:none;background:#fff}
+.links a.cal{border-style:dashed}
+footer{max-width:960px;margin:0 auto;padding:0 16px 32px;color:var(--muted);font-size:12px}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Career Information</h1>
+  <p class="sub">Teams「Career Information」チームの投稿をまとめた掲示板です。</p>
+  <p class="count">募集中 <b id="count">0</b> 件</p>
+  <p class="sticky">中学生向けのものもあります。対象者: で絞り込めます。</p>
+</header>
+<main>
+  <div class="controls">
+    <input type="search" id="q" placeholder="キーワードで探す（例：留学、奨学金、アンケート）">
+    <div class="row"><span class="lab">対象者:</span><span class="chips" id="aud"></span></div>
+    <div class="row"><span class="lab">分野:</span><span class="chips" id="cat"></span></div>
+    <div class="row"><span class="lab">費用:</span><span class="chips" id="cost"></span></div>
+    <div class="row"><span class="lab">並び替え:</span>
+      <select id="sort">
+        <option value="deadline">締切順</option>
+        <option value="new">新着順</option>
+      </select>
+    </div>
+  </div>
+  <hr class="dots">
+  <div id="grid"></div>
+  <p class="empty" id="empty" hidden>あてはまるものがありません。</p>
+</main>
+<footer>
+  <p>出典: Teams Career Information チーム19チャネル全確認（2026-09-01〜2026-12-05の投稿）。締切・対象・費用が「不明」のものは投稿本文・添付ファイル名・リンク先タイトルに記載がなかったもので、推測で補っていない。</p>
+  <p>締切を過ぎたものは表示されません。締切なしのものは投稿日から30日で表示されなくなります。</p>
+</footer>
+<script>
+const ITEMS = [{"category": "その他", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "不明", "id": "kogai-program-taizen-20261122", "links": [{"label": "校外プログラム大全", "url": "https://kininarukotomatome.com/"}, {"label": "募集フォーム", "url": "https://kininarukotomatome.com/post-48868/"}], "posted": "2026-11-22", "source_channel": "02_Contest Program Info", "source_team": "Career Information", "summary": "校外プログラム大全（高校生向け情報サイト）の運営メンバー募集。添付PDF2件あり（詳細はTeamsの元投稿で確認）。", "title": "「校外プログラム大全」サイト運営メンバー募集"}, {"category": "説明会", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "不明", "id": "hit-symposium-20261130", "links": [], "posted": "2026-11-30", "source_channel": "02_Contest Program Info", "source_team": "Career Information", "summary": "広島工業大学公開シンポジウムのお知らせ。詳細は添付PDF（広島工業大学公開シンポジウム.pdf）を参照。", "title": "広島工業大学公開シンポジウムのお知らせ"}, {"category": "留学", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "不明", "id": "glide-kickoff-20261130", "links": [{"label": "GLIDeについて（東京都立大学）", "url": "https://www.tmu.ac.jp/international/new-initiatives.html"}], "posted": "2026-11-30", "source_channel": "02_Contest Program Info", "source_team": "Career Information", "summary": "「Global Internship in Doctoral Engineering（GLIDe）」Kickoff Seminarのお知らせ。", "title": "GLIDe Kickoff Seminar"}, {"category": "理系", "cost": "不明", "deadline": "2026-12-06T00:00:00+09:00", "deadline_label": "開催 2026/12/6（日）", "grade": "不明", "id": "nobel-lecture-20261130", "links": [], "posted": "2026-11-30", "source_channel": "02_Contest Program Info", "source_team": "Career Information", "summary": "ノーベル賞解説講演会。添付PDFのプレビューに「12月6日(日) S207」と表示あり。詳細は添付PDF（2026ノーベル賞解説講演会.pdf）を参照。", "title": "ノーベル賞解説講演会"}, {"category": "留学", "cost": "不明", "deadline": "2026-12-18T00:00:00+09:00", "deadline_label": "2026/12/18（金）まで", "grade": "トビタテ応募者", "id": "tobitate-kakei-20261126", "links": [], "posted": "2026-11-26", "source_channel": "04_トビタテ留学JAPAN", "source_team": "Career Information", "summary": "トビタテ応募者の家計基準判定のため、2026年度課税証明書の写しを南迫先生へ直接手渡しで提出すること。", "title": "トビタテ応募者の家計基準判定書類の提出"}, {"category": "留学", "cost": "不明", "deadline": "2026-12-06T00:00:00+09:00", "deadline_label": "2026/12/6（日）まで", "grade": "トビタテ応募希望者", "id": "tobitate-mentor-20261201", "links": [], "posted": "2026-12-01", "source_channel": "04_トビタテ留学JAPAN", "source_team": "Career Information", "summary": "メンターとのマッチングが完了。メンターに挨拶をして話し合いを進めること。詳細は添付PDF（トビタテ！留学JAPAN 応募希望者のみなさんへ②.pdf）を参照。", "title": "トビタテ 今後の流れ②（メンターへ挨拶）"}, {"category": "説明会", "cost": "不明", "deadline": "2026-11-27T16:50:00+09:00", "deadline_label": "開催 2026/11/27（金）16:50〜17:50", "grade": "中学生", "id": "3yrs-zatsudankai-20261124", "links": [{"label": "参加フォーム", "url": "https://forms.cloud.microsoft/r/6K2eVqCD0g"}, {"label": "事後アンケート", "url": "https://forms.cloud.microsoft/r/pYY5U5jDmu"}], "posted": "2026-11-24", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "G12東山・G8田村主催、3yrs（高校3年生）と中学生の雑談交流会。数社棟CS3、途中参加・退出可。開催済みのため募集終了として表示される。", "title": "3yrsと雑談会 第2弾"}, {"category": "アンケート・調査", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "不明", "id": "mikan-needs-20261124", "links": [{"label": "回答フォーム", "url": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=B0gSUJ6-1UuNyYk8cINmsA6MqSbf29ROk0FLly2J4vNUN0pHVTQwMUsyQkJQSUtSMDZBQzdGNjdHVC4u"}], "posted": "2026-11-24", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "G10浅野・生駒・竹田・永原・山浦による、ビジネスプランコンテストに向けたみかんの皮を使った消臭剤のニーズ調査（1分未満）。回答は最終審査で共有される可能性あり。", "title": "ニーズ調査のご協力（みかんの皮を使った消臭剤）"}, {"category": "アンケート・調査", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "高校3年生（6yrs）", "id": "capstone-murata-20261125", "links": [{"label": "回答フォーム", "url": "https://forms.cloud.microsoft/r/Fpd5MEPtH0"}], "posted": "2026-11-25", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "高校3年生・村田圭穗のキャップストーンプロジェクト「日本の法制度における『暴力団』の解釈とは」に関する調査。匿名、所要約3分。", "title": "キャップストーンプロジェクト Forms回答のお願い"}, {"category": "アンケート・調査", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "不明", "id": "toilet-survey-20261125", "links": [{"label": "回答フォーム", "url": "https://forms.cloud.microsoft/r/wqkHVzwtre"}], "posted": "2026-11-25", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "高校2年・白川のトイレ企画のための調査（トイレでのスマートフォンの利用について、約1分）。匿名。", "title": "トイレでのスマートフォンの利用について"}, {"category": "アンケート・調査", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "医学部・医療系に興味のある方", "id": "medical-needs-20261127", "links": [{"label": "回答フォーム", "url": "https://forms.cloud.microsoft/pages/responsepage.aspx?id=B0gSUJ6-1UuNyYk8cINmsLYEKWseIEVJvkJbKSEUAcpURDhHVVBBMk1FMVg5S0lTSktSRlBHRkdMQi4u&route=shorturl"}], "posted": "2026-11-27", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "医学部・医療系分野に少しでも興味のある方へのニーズ調査。質問は最低1問、1分もかからない。回答は調査目的以外に使用しない。", "title": "医学部・医療系ニーズ調査"}, {"category": "アンケート・調査", "cost": "無料", "deadline": "2026-12-09T17:00:00+09:00", "deadline_label": "2026/12/9（水）17:00", "grade": "全学年", "id": "career-survey-20261209", "links": [{"label": "回答フォーム（日本語）", "url": "https://forms.cloud.microsoft/r/50vr4bw87w"}, {"label": "回答フォーム（英語）", "url": "https://forms.cloud.microsoft/r/bk1KRDBrpG"}], "posted": "2026-12-02", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "高校生向けのキャリア・進路に関する調査アンケート（G12東山のCSP、個人の考え方のパターンに影響する要因の探究）。匿名、約7分。連絡先を書けば診断結果を受け取れる。", "title": "高校生向けキャリア・進路に関する調査アンケート"}, {"category": "アンケート・調査", "cost": "不明", "deadline": "2026-12-07T00:00:00+09:00", "deadline_label": "2026/12/7（月）0:00", "grade": "全学年", "id": "myns-needs-survey-20261207", "links": [{"label": "回答フォーム", "url": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=B0gSUJ6-1UuNyYk8cINmsPZLvKnl6-ZIqzAbjv4HdSxUNzlVTkU0RVBFUDhZQU9WWk5BWktMWURJQy4u"}], "posted": "2026-12-04", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "Mynsニーズ解決チームによるニーズ調査。HiGAの日常の困りごとや不便を集めるアンケート。", "title": "Myns ニーズ調査（ニーズ解決チームによるニーズ調査）"}, {"category": "アンケート・調査", "cost": "不明", "deadline": null, "deadline_label": "締切なし（試食会 12/8・12/11 17:00〜）", "grade": "不明", "id": "tech-creative-lemon-20261203", "links": [{"label": "回答フォーム", "url": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=B0gSUJ6-1UuNyYk8cINmsGfgaf0S8hBAkfGpuipri_VUN1lCUE1LMTVZQlExN1VQN0pOWjI3TjkxNS4u"}], "posted": "2026-12-03", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "A4LC Tech FuturesのFLLイノベーションプロジェクト。菌類に関する知識・楽しく学べるゲームについてのアンケート。試食会は12/8と12/11の放課後17:00からカフェテリアで実施。", "title": "Tech CreativeLemon 菌アンケート"}, {"category": "説明会", "cost": "不明", "deadline": null, "deadline_label": "締切なし（試食会 12/8・12/11 17:00〜）", "grade": "不明", "id": "tech-creative-lemon-tasting-20261203", "links": [], "posted": "2026-12-03", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "A4LC Tech Futuresの試作品の試食・感想アンケート。リンクなし・対面のみ。試食会は12/8と12/11の放課後17:00からカフェテリアで実施。", "title": "Tech CreativeLemon 試作品アンケート（試食会）"}, {"category": "その他", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "ハノイ研修旅行参加者", "id": "hanoi-meeting-20261126", "links": [], "posted": "2026-11-26", "source_channel": "07_アントレプレナーシッププログラム@ハノイ", "source_team": "Career Information", "summary": "ハノイ研修旅行のミーティング資料の共有。添付PDF（ハノイ研修旅行ミーティング資料_02.pdf）あり。詳細はTeamsの元投稿で確認。", "title": "11/26（木）のミーティング資料について（ハノイ研修旅行）"}, {"category": "その他", "cost": "不明", "deadline": "2026-11-28T13:00:00+09:00", "deadline_label": "開催 2026/11/28（土）13:00〜", "grade": "不明", "id": "fureai-cafe-20261124", "links": [{"label": "申込フォーム", "url": "https://forms.cloud.microsoft/r/JWJmbrsGcP"}], "posted": "2026-11-24", "source_channel": "09_SA（Service as Action）", "source_team": "Career Information", "summary": "第6弾ふれあいカフェボランティア募集。来場者とお話しするだけでもOK。ボランティアは12:30-16:00。開催済みのため募集終了として表示される。注意：フォームの表示名は「第5弾ふれあいカフェボランティア申し込みフォーム」となっており、投稿タイトル「第6弾」と食い違っている。", "title": "第6弾ふれあいカフェボランティア募集"}, {"category": "その他", "cost": "不明", "deadline": "2026-12-10T00:00:00+09:00", "deadline_label": "開催 2026/12/10（木）放課後", "grade": "不明", "id": "lettering-club-20261126", "links": [{"label": "申込フォーム", "url": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=B0gSUJ6-1UuNyYk8cINmsP73d9lvx1NDoD2lN2Z507NUQUJTNFoyTDNKQzAwMUIyQVo3SDVaRk9PNi4u"}], "posted": "2026-11-26", "source_channel": "09_SA（Service as Action）", "source_team": "Career Information", "summary": "レタリングクラブ第2回のお知らせ。開催は12/10（木）放課後、場所は制作室。カジュアルな服装で、持ち物なし。", "title": "レタリングクラブ第2回のお知らせ"}, {"category": "その他", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "全学年", "id": "expert-bank-20261104", "links": [], "posted": "2026-11-04", "source_channel": "01_General", "source_team": "Career Information", "summary": "進路・探究で専門家に相談できるエキスパートバンク（専家銀行）制度の再案内。冬休み・春休みの活動は早めの相談を推奨（11月中に相談することをお勧め）。初回投稿2026-06-01。", "title": "エキスパートバンク（専家銀行）再掲"}, {"category": "コンテスト", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "高校生", "id": "econ-koshien-20260908", "links": [{"label": "エコノミクス甲子園", "url": "https://econ-koshien.com/"}, {"label": "国際経済オリンピック選考", "url": "https://www.ieojapan.jp/selection/"}], "posted": "2026-09-08", "source_channel": "02_Contest Program Info", "source_team": "Career Information", "summary": "金融・経済の知識を競う大会の案内。国際経済オリンピックの選考対象にもなっている。", "title": "エコノミクス甲子園"}, {"category": "留学", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "高校生", "id": "world-terakoya-20260918", "links": [], "posted": "2026-09-18", "source_channel": "02_Contest Program Info", "source_team": "Career Information", "summary": "3学期の授業期間中に実施される高校生短期留学プログラム。参加にあたり授業への出席等への影響があるため保護者と十分相談のうえ応募を検討すること。参加決定時は進路指導部へ必ず事前に相談すること。添付PDF2件あり。", "title": "ワールド寺子屋—高校生短期留学プログラム—"}, {"category": "理系", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "中高生女子・ジェンダーマイノリティ", "id": "technovation-girls-20261009", "links": [{"label": "Technovation Girls Japan", "url": "https://technovation.waffle-waffle.org/"}], "posted": "2026-10-09", "source_channel": "02_Contest Program Info", "source_team": "Career Information", "summary": "身近な社会課題をテクノロジーで解決に挑戦する約6か月間のプログラム。仲間とチームをつくる。", "title": "Technovation Girls Japan"}, {"category": "コンテスト", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "高校生", "id": "myproject-award-20261009", "links": [{"label": "マイプロジェクトアワード", "url": "https://myprojects.jp/award/"}], "posted": "2026-10-09", "source_channel": "02_Contest Program Info", "source_team": "Career Information", "summary": "社会に向けてアクションしてきた全国の高校生が集い、学び合い、次の一歩を考える日本最大級の学びの祭典。再掲2026-11-10。", "title": "マイプロジェクトアワード"}, {"category": "コンテスト", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "中高生", "id": "chiiki-sosei-20261009", "links": [{"label": "地方創生政策アイデアコンテスト2026", "url": "https://contest.resas-portal.go.jp/"}], "posted": "2026-10-09", "source_channel": "02_Contest Program Info", "source_team": "Career Information", "summary": "RESAS（リーサス）・RAIDAを使い、地域の現状や課題を見つけ、地域の未来をよりよくする政策アイデアを考えるコンテスト。", "title": "地方創生政策アイデアコンテスト2026"}, {"category": "コンテスト", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "高校生", "id": "sdgs-quest-20261020", "links": [{"label": "SDGs QUEST みらい甲子園", "url": "https://sdgs.ac/"}], "posted": "2026-10-20", "source_channel": "02_Contest Program Info", "source_team": "Career Information", "summary": "SDGsを探究し、社会課題解決に向けたアイデアを考え、そのアクションアイデアを発表・表彰する大会。", "title": "SDGs QUEST みらい甲子園"}, {"category": "説明会", "cost": "不明", "deadline": "2026-12-16T16:55:00+09:00", "deadline_label": "2026/12/16（水）16:55", "grade": "G7〜G11", "id": "mother-house-20261024", "links": [{"label": "参加申込フォーム", "url": "https://forms.cloud.microsoft/r/eAgSvx93UG"}], "posted": "2026-10-24", "source_channel": "02_Contest Program Info", "source_team": "Career Information", "summary": "2006年にバングラデシュで創業した株式会社マザーハウスの起業家による講演とグループディスカッション。開催は2027年1月17日（日）13:30〜16:00、場所は広島叡智学園。HiGA生はFormsから参加希望を回答すること。添付：講演会ポスター.pdf。", "title": "マザーハウス講演会 in HiGA"}, {"category": "その他", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "中高生", "id": "shima-challe-20261030", "links": [], "posted": "2026-10-30", "source_channel": "02_Contest Program Info", "source_team": "Career Information", "summary": "島内の方々と交流しながら、自分のやりたいことを見つけたり進めていったりするプログラム。平日開催分は寮の自習時間と重なるため参加する場合はオンラインの受講届を作成し藤井先生に提出すること。添付：島チャレ_チラシ.pdf。", "title": "島チャレ"}, {"category": "その他", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "高校生", "id": "ilander-summit-20261110", "links": [{"label": "アイランダー高校生サミット", "url": "https://ilander-hs.com/"}], "posted": "2026-11-10", "source_channel": "02_Contest Program Info", "source_team": "Career Information", "summary": "全国の離島の高校生がオンラインで集い、お互いの島の魅力や課題を知り、合同プロジェクトを企画する。", "title": "アイランダー高校生サミット"}, {"category": "奨学金", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "高校生（医学部志望）", "id": "hiro-min-scholarship-20260924", "links": [{"label": "広島県民医連 奨学金", "url": "https://www.hiro-min.com/publics/index/54/"}], "posted": "2026-09-24", "source_channel": "02_Scholarship", "source_team": "Career Information", "summary": "医学部を志望する高校生向けの奨学金制度の情報提供。", "title": "広島県民医連（広島民医連）奨学金"}, {"category": "奨学金", "cost": "不明", "deadline": null, "deadline_label": "募集期間 11月〜翌年2月", "grade": "高校生（小児がん経験者・がん遺児）", "id": "aflac-scholarship-20261009", "links": [{"label": "アフラック奨学金", "url": "https://www.aflac.co.jp/corp/value/mesena/aya/mesena_kids/syogakukin.html"}], "posted": "2026-10-09", "source_channel": "02_Scholarship", "source_team": "Career Information", "summary": "小児がん経験者・がん遺児向け奨学金。学校推薦と成績証明書が必要で、希望者は進路指導部へ申し出ること。", "title": "アフラック小児がん経験者・がん遺児奨学金"}, {"category": "奨学金", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "G12（高校3年生、医師志望）", "id": "jinseki-medical-20261110", "links": [{"label": "神石高原町 医師修学資金", "url": "https://www.jinsekigun.jp/town/formation/kankyoueisei/oshirase/p967/n114/"}], "posted": "2026-11-10", "source_channel": "02_Scholarship", "source_team": "Career Information", "summary": "神石高原町（広島県）の医師修学資金の情報提供。", "title": "神石高原町医師修学資金"}, {"category": "留学", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "不明", "id": "studyin-fair-20260916", "links": [], "posted": "2026-09-16", "source_channel": "02_University Information Session", "source_team": "Career Information", "summary": "StudyIn 留学フェアの案内。詳細は添付PDF（【案内】StudyIn_留学フェア.pdf）を参照。開催日・会場・締切は投稿本文に記載なし。", "title": "StudyIn 留学フェア"}, {"category": "説明会", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "不明", "id": "icu-webinar-20260915", "links": [{"label": "ICU Introduction Webinar", "url": "https://www.icu.ac.jp/en/admissions/undergraduate/news/2608271100.html"}], "posted": "2026-09-15", "source_channel": "02_University Information Session", "source_team": "Career Information", "summary": "国際基督教大学（ICU）の学部紹介ウェビナーの案内。詳細はリンク先参照。", "title": "ICU Introduction Webinar"}, {"category": "アンケート・調査", "cost": "無料", "deadline": null, "deadline_label": "締切なし", "grade": "不明", "id": "ai-chatbot-pp-20260902", "links": [{"label": "AIチャットボットを試す", "url": "https://osakikamijima-chatbot-qposg86n2trbapqkrafu9p.streamlit.app/"}, {"label": "評価フォーム", "url": "https://docs.google.com/forms/d/e/1FAIpQLSf7zW9M2ILpfuZ8kEvIAsYcOQBQadxMst353yLnLz98fTYfBg/viewform"}], "posted": "2026-09-02", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "大崎上島について知りたい人のためのAIチャットボットを試し、評価アンケートに回答するPP（パーソナルプロジェクト）の協力依頼。", "title": "【PP】大崎上島AIチャットボットの評価"}, {"category": "アンケート・調査", "cost": "無料", "deadline": null, "deadline_label": "締切なし", "grade": "不明", "id": "onshosho-20260915", "links": [{"label": "回答フォーム", "url": "https://forms.cloud.microsoft/r/hyKZsuD7Pe"}], "posted": "2026-09-15", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "音と意味の関係（音象徴）に関するPPのアンケート。回答後、他の人にもシェアしてほしい。", "title": "音象徴に関するアンケート"}, {"category": "アンケート・調査", "cost": "無料", "deadline": null, "deadline_label": "締切なし", "grade": "中学生・高校生", "id": "apu-survey-20260928", "links": [{"label": "回答フォーム", "url": "https://forms.gle/bUFkuJxZ3cFW4v3L7"}], "posted": "2026-09-28", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "APU（立命館アジア太平洋大学）への進学を考えるうえで「ワクワクする大学生活」についてのアンケート。所要2〜3分。", "title": "APU ワクワク調査"}, {"category": "アンケート・調査", "cost": "無料", "deadline": null, "deadline_label": "締切なし（11/18までの回答を希望）", "grade": "不明", "id": "shimakage-map-20261015", "links": [{"label": "回答フォーム", "url": "https://forms.cloud.microsoft/r/g7cX4iEW8G"}], "posted": "2026-10-15", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "島の「かげ（日陰・影）」をテーマにしたマップの評価アンケート。期限はないが、11/18までの回答を希望すると記載あり。", "title": "しまかげマップ評価"}, {"category": "アンケート・調査", "cost": "無料", "deadline": null, "deadline_label": "締切なし", "grade": "不明", "id": "kyushoku-csp-20261020", "links": [{"label": "回答フォーム", "url": "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=B0gSUJ6-1UuNyYk8cINmsD5XMh1oDA9BlMzJsNUwlHtUN1BBQzVONzZHOE5MNlpLMzM0RFNaQVRHSC4u"}], "posted": "2026-10-20", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "学校給食の改善に関するCSP（アンケート）の協力依頼。", "title": "給食改善 CSP"}, {"category": "アンケート・調査", "cost": "無料", "deadline": null, "deadline_label": "締切なし", "grade": "不明", "id": "monoshin-20261020", "links": [{"label": "回答フォーム", "url": "https://forms.cloud.microsoft/r/zhHH4dLZng"}], "posted": "2026-10-20", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "物心と自身の形成に関するPPのアンケートへの協力依頼。", "title": "物心と自身の形成に関するアンケート"}, {"category": "その他", "cost": "無料", "deadline": null, "deadline_label": "締切なし", "grade": "G7〜G10", "id": "wondering-japan-20261109", "links": [{"label": "参加申込フォーム", "url": "https://forms.cloud.microsoft/r/659fhA8nnH"}], "posted": "2026-11-09", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "学校のInstagramアカウント「Wondering Japan」を1日乗っ取り、HiGAの日常を紹介する企画の参加者募集（5名）。投稿する写真・動画は進路指導部または本人が用意する。", "title": "Wondering Japan Instagram乗っ取り企画"}, {"category": "アンケート・調査", "cost": "無料", "deadline": null, "deadline_label": "締切なし", "grade": "HiGA生徒全員", "id": "shima-future-20261111", "links": [{"label": "回答フォーム", "url": "https://forms.gle/mqepizFGvnbXb4y4A"}], "posted": "2026-11-11", "source_channel": "05_Forms", "source_team": "Career Information", "summary": "大崎上島の3校の高校生を対象に、島の未来について考えるアンケート。3校合同の企画で、回答は島の未来を考える資料にする。", "title": "大崎上島の学生が思い描く「これからの島」アンケート"}, {"category": "その他", "cost": "不明", "deadline": null, "deadline_label": "締切なし", "grade": "高校生（全役割）、中学生（装飾・設営のみ）", "id": "prom-volunteer-20261021", "links": [{"label": "申込フォーム", "url": "https://forms.cloud.microsoft/r/TCVG0dZEAg"}], "posted": "2026-10-21", "source_channel": "09_SA（Service as Action）", "source_team": "Career Information", "summary": "プロムのボランティア募集。役割は（1）装飾（2）設営（3）当日の運営（4）片付けの4つ。高校生は全役割に参加可、中学生は装飾・設営のみ。CAS／SA時間としてカウントできる場合があるため、事前に担当教師へ連絡すること。", "title": "Prom Volunteer Recruitment"}];
+
+const JST = "Asia/Tokyo";
+function nowJST(){ return new Date(); }
+function parseJSTDate(s){ return new Date(s + "T23:59:59+09:00"); }
+function deadlineEnd(it){
+  if(!it.deadline) return null;
+  const d = new Date(it.deadline);
+  if(d.getHours() === 0 && d.getMinutes() === 0){
+    return new Date(d.getTime() + 24*60*60*1000 - 1000);
+  }
+  return d;
+}
+function isVisible(it){
+  const now = nowJST();
+  const end = deadlineEnd(it);
+  if(end && now > end) return false;
+  if(!it.deadline){
+    const posted = parseJSTDate(it.posted);
+    const expiry = new Date(posted.getTime() + 30*24*60*60*1000);
+    if(now > expiry) return false;
+  }
+  return true;
+}
+function audienceOf(it){
+  const g = it.grade || "";
+  const hasJ = g.includes("中学生") || g.includes("中高生") || /G[789]/.test(g)
+    || g.includes("全学年") || g.includes("HiGA生徒全員");
+  const hasH = g.includes("高校生") || g.includes("中高生") || /G1[012]/.test(g)
+    || g.includes("全学年") || g.includes("HiGA生徒全員");
+  if(hasJ && hasH) return "both";
+  if(hasJ) return "junior";
+  if(hasH) return "senior";
+  return "other";
+}
+const AUD_LABEL = {all:"すべて", junior:"中学生向け", senior:"高校生向け",
+  both:"中高どちらも・全学年", other:"その他"};
+function daysLeft(it){
+  const end = deadlineEnd(it);
+  if(!end) return null;
+  const ms = end - nowJST();
+  return Math.ceil(ms / (24*60*60*1000));
+}
+function fmtDateJST(d){
+  const p = new Intl.DateTimeFormat("ja-JP", {timeZone: JST,
+    year:"numeric", month:"2-digit", day:"2-digit",
+    hour:"2-digit", minute:"2-digit", hour12:false}).formatToParts(d);
+  const o = {}; p.forEach(x => o[x.type] = x.value);
+  const wd = ["日","月","火","水","木","金","土"][
+    Number(new Intl.DateTimeFormat("en-US", {timeZone: JST, weekday:"short"}).format(d) === "Sun" ? 0 :
+    ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].indexOf(
+      new Intl.DateTimeFormat("en-US", {timeZone: JST, weekday:"short"}).format(d)) + 1) % 7];
+  return o.year + "/" + o.month + "/" + o.day + "（" + wd + "）"
+    + (o.hour !== "00" || o.minute !== "00" ? " " + o.hour + ":" + o.minute : "");
+}
+function calUrl(it){
+  if(!it.deadline) return null;
+  const d = new Date(it.deadline);
+  const hasTime = !(d.getHours() === 0 && d.getMinutes() === 0);
+  const parts = new Intl.DateTimeFormat("en-CA", {timeZone: JST,
+    year:"numeric", month:"2-digit", day:"2-digit",
+    hour:"2-digit", minute:"2-digit", hour12:false}).formatToParts(d);
+  const o = {}; parts.forEach(x => o[x.type] = x.value);
+  let dates;
+  if(hasTime){
+    const end = new Date(d.getTime() + 60*60*1000);
+    const ep = new Intl.DateTimeFormat("en-CA", {timeZone: JST,
+      year:"numeric", month:"2-digit", day:"2-digit",
+      hour:"2-digit", minute:"2-digit", hour12:false}).formatToParts(end);
+    const e = {}; ep.forEach(x => e[x.type] = x.value);
+    dates = o.year + o.month + o.day + "T" + o.hour + o.minute + "00/"
+      + e.year + e.month + e.day + "T" + e.hour + e.minute + "00";
+  } else {
+    const end = new Date(d.getTime() + 24*60*60*1000);
+    const ep = new Intl.DateTimeFormat("en-CA", {timeZone: JST,
+      year:"numeric", month:"2-digit", day:"2-digit"}).formatToParts(end);
+    const e = {}; ep.forEach(x => e[x.type] = x.value);
+    dates = o.year + o.month + o.day + "/" + e.year + e.month + e.day;
+  }
+  const q = new URLSearchParams({action:"TEMPLATE",
+    text: it.title, dates: dates,
+    details: (it.summary || "") + "（Career Information）"});
+  return "https://calendar.google.com/calendar/render?" + q.toString();
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+  .replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+const state = {q:"", aud:"all", cat:"all", cost:"all", sort:"deadline"};
+
+function buildChips(elId, values, key){
+  const el = document.getElementById(elId);
+  el.innerHTML = "";
+  ["all", ...values].forEach(v => {
+    const b = document.createElement("button");
+    b.className = "chip" + (state[key] === v ? " on" : "");
+    b.textContent = key === "aud" ? AUD_LABEL[v] : v === "all" ? "すべて" : v;
+    b.onclick = () => { state[key] = v; buildChips(elId, values, key); render(); };
+    el.appendChild(b);
+  });
+}
+function initChips(){
+  const cats = [...new Set(ITEMS.map(i => i.category))].sort();
+  const costs = [...new Set(ITEMS.map(i => i.cost))].sort();
+  buildChips("aud", ["junior","senior","both","other"], "aud");
+  buildChips("cat", cats, "cat");
+  buildChips("cost", costs, "cost");
+}
+function render(){
+  const q = state.q.trim();
+  let list = ITEMS.filter(isVisible).filter(it => {
+    if(state.aud !== "all" && audienceOf(it) !== state.aud) return false;
+    if(state.cat !== "all" && it.category !== state.cat) return false;
+    if(state.cost !== "all" && it.cost !== state.cost) return false;
+    if(q){
+      const hay = [it.title, it.summary, it.grade, it.category].join(" ");
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  list.sort((a, b) => {
+    if(state.sort === "new") return b.posted.localeCompare(a.posted);
+    const da = a.deadline ? new Date(a.deadline) : null;
+    const db = b.deadline ? new Date(b.deadline) : null;
+    if(da && db) return da - db;
+    if(da) return -1;
+    if(db) return 1;
+    return b.posted.localeCompare(a.posted);
+  });
+  document.getElementById("count").textContent = ITEMS.filter(isVisible).length;
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  document.getElementById("empty").hidden = list.length > 0;
+  list.forEach(it => {
+    const card = document.createElement("article");
+    card.className = "card";
+    const dl = daysLeft(it);
+    let badge = "";
+    if(it.deadline){
+      if(dl !== null && dl <= 3){
+        badge = '<span class="badge soon">あと' + dl + '日</span>';
+      } else if(dl !== null){
+        badge = '<span class="badge">あと' + dl + '日</span>';
+      }
+    } else {
+      badge = '<span class="badge none">締切なし</span>';
+    }
+    const dlLine = it.deadline
+      ? '<p class="kv"><span class="k">' + (it.deadline_label.startsWith("開催") ? "開催日:" : "締切:") + '</span> ' + esc(it.deadline_label) + '</p>'
+      : '<p class="kv"><span class="k">締切:</span> ' + esc(it.deadline_label || "締切なし") + '</p>';
+    const links = (it.links || []).map(l =>
+      '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>').join("");
+    const cu = calUrl(it);
+    const cal = cu ? '<a class="cal" href="' + esc(cu) + '" target="_blank" rel="noopener">カレンダーに追加</a>' : "";
+    card.innerHTML =
+      '<h2>' + esc(it.title) + '</h2>' + badge + dlLine +
+      '<p class="kv"><span class="k">対象者:</span> ' + esc(it.grade || "不明") + '</p>' +
+      '<p class="kv"><span class="k">分野:</span> ' + esc(it.category) + '</p>' +
+      '<p class="kv"><span class="k">費用:</span> ' + esc(it.cost || "不明") + '</p>' +
+      '<p class="kv"><span class="k">投稿:</span> ' + esc(it.source_team + "／" + it.source_channel) + '</p>' +
+      '<p class="summary">' + esc(it.summary || "") + '</p>' +
+      '<div class="links">' + links + cal + '</div>';
+    grid.appendChild(card);
+  });
+}
+document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+document.getElementById("sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+initChips();
+render();
+</script>
+</body>
+</html>
