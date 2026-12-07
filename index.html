@@ -69,7 +69,6 @@ footer{max-width:960px;margin:0 auto;padding:0 16px 32px;color:var(--muted);font
   <h1>Career Information</h1>
   <p class="sub" id="subLine">Teams「Career Information」チームの投稿をまとめた掲示板です。</p>
   <p class="count"><span id="countLabel">募集中</span> <b id="count">0</b> <span id="countUnit">件</span></p>
-  <p class="links"><a href="qa.html" id="qaLink">相談Q&amp;A:</a></p>
 </header>
 <main>
   <div class="controls">
@@ -144,7 +143,7 @@ const STR = {
     empty: "あてはまるものがありません。",
     sourcePre: "出典: ",
     footNote: "締切を過ぎたものは表示されません。締切なしのものは投稿日から30日で表示されなくなります。",
-    qa: "相談Q&A:", langBtn: "English"
+    langBtn: "English"
   },
   en: {
     sub: "A bulletin board of posts from the Teams “Career Information” team.",
@@ -160,7 +159,7 @@ const STR = {
     empty: "No matching items.",
     sourcePre: "Source: ",
     footNote: "Expired items are hidden. Items without a deadline are hidden 30 days after posting.",
-    qa: "Q&A:", langBtn: "日本語"
+    langBtn: "日本語"
   }
 };
 const CAT_EN = {"その他":"Other","アンケート・調査":"Survey","コンテスト":"Contest","奨学金":"Scholarship","理系":"Science","留学":"Study abroad","説明会":"Info session"};
@@ -335,7 +334,6 @@ function applyLang(){
   document.getElementById("subLine").textContent = t.sub;
   document.getElementById("countLabel").textContent = t.open;
   document.getElementById("countUnit").textContent = t.unit;
-  document.getElementById("qaLink").textContent = t.qa;
   document.getElementById("langBtn").textContent = t.langBtn;
   document.getElementById("q").placeholder = t.searchPh;
   document.getElementById("labAud").textContent = t.aud;
