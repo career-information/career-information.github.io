@@ -21,6 +21,8 @@ h1{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:30px;margi
 .sub{color:var(--muted);font-size:14px;margin:0 0 4px}
 .count{font-size:14px;margin:0}
 .count b{font-size:18px}
+.notice{margin:12px 0 0;padding:10px 12px;background:#fff8e1;
+  border:1px solid #e6c65a;border-radius:8px;font-size:14px}
 .langbtn{float:right;margin-top:8px;padding:6px 14px;font-size:14px;font-weight:700;
   border:1px solid var(--ink);border-radius:999px;background:#fff;cursor:pointer}
 main{max-width:960px;margin:0 auto;padding:8px 16px 40px}
@@ -69,6 +71,7 @@ footer{max-width:960px;margin:0 auto;padding:0 16px 32px;color:var(--muted);font
   <h1>Career Information</h1>
   <p class="sub" id="subLine">Teams「Career Information」チームの投稿をまとめた掲示板です。</p>
   <p class="count"><span id="countLabel">募集中</span> <b id="count">0</b> <span id="countUnit">件</span></p>
+  <p class="notice" id="noticeLine">締切などの詳細は、必ずTeamsの元の投稿で再度ご確認ください。</p>
 </header>
 <main>
   <div class="controls">
@@ -134,6 +137,7 @@ function audienceOf(it){
 const STR = {
   ja: {
     sub: "Teams「Career Information」チームの投稿をまとめた掲示板です。",
+    notice: "締切などの詳細は、必ずTeamsの元の投稿で再度ご確認ください。",
     open: "募集中", unit: "件",
     searchPh: "キーワードで探す（例：留学、奨学金、アンケート）",
     aud: "対象者:", cat: "分野:", cost: "費用:", sort: "並び替え:",
@@ -150,6 +154,7 @@ const STR = {
   },
   en: {
     sub: "A bulletin board of posts from the Teams “Career Information” team.",
+    notice: "Please always double-check the details, especially deadlines, in the original Teams post.",
     open: "Open", unit: "items",
     searchPh: "Search by keyword (e.g. study abroad, scholarship, survey)",
     aud: "Audience:", cat: "Category:", cost: "Cost:", sort: "Sort:",
@@ -331,6 +336,7 @@ function render(){
 function applyLang(){
   const t = T();
   document.getElementById("subLine").textContent = t.sub;
+  document.getElementById("noticeLine").textContent = t.notice;
   document.getElementById("countLabel").textContent = t.open;
   document.getElementById("countUnit").textContent = t.unit;
   document.getElementById("langBtn").textContent = t.langBtn;
